@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # Service Backend FastAPI - Bot de Trading Deriv 2026 (TraderScheme)
+  traderscheme-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: traderscheme_deriv_bot_2026
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ID=${APP_ID:-1089}
+      - REDIRECT_URL=${REDIRECT_URL:-http://localhost:3000/callback}
+      - DERIV_API_URL=${DERIV_API_URL:-https://api.deriv.com}
+      - DERIV_WS_URL=${DERIV_WS_URL:-wss://api.derivws.com/trading/v1}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:-DerivTraderScheme2026SecretKeyAES256Key32B}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./traderscheme.db}
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - postgres-db
+    networks:
+      - trading_network
+
+  # Service Base de données PostgreSQL pour la production
+  postgres-db:
+    image: postgres:16-alpine
+    container_name: traderscheme_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: deriv_user
+      POSTGRES_PASSWORD: DerivSuperSecurePassword2026!
+      POSTGRES_DB: traderscheme_prod
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - trading_network
+
+volumes:
+  pgdata:
+
+networks:
+  trading_network:
+    driver: bridge

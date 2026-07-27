@@ -1,0 +1,29 @@
+# netlify.toml - Configuration pour le déploiement de TraderScheme sur Netlify
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+# Le plugin officiel Netlify pour Next.js (gère le SSR et les routes API automatiquement)
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NEXT_USE_NETLIFY_EDGE = "true"
+
+# Variables d'environnement par défaut pour l'environnement de build Netlify
+[context.production.environment]
+  APP_ID = "1089"
+  DERIV_REST_URL = "https://api.deriv.com"
+  DERIV_WS_URL = "wss://api.derivws.com/trading/v1"
+  ENCRYPTION_KEY = "DerivTraderScheme2026SecretKeyAES256Key32B"
+  DEFAULT_DAILY_STOP_LOSS = "150.00"
+  DEFAULT_GLOBAL_TAKE_PROFIT = "300.00"
+  MAX_LATENCY_THRESHOLD_MS = "200"
+
+# Redirection de sécurité pour s'assurer que toutes les requêtes sont bien gérées par le routeur Next.js
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
